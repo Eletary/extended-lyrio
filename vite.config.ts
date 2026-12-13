@@ -25,7 +25,8 @@ export default defineConfig({
           '*://nflsoi.cc/*',
           '*://www.nflsoi.cc/*'
         ],
-        grant: ['GM_setClipboard', 'GM_setValue', 'GM_getValue', 'GM_info'],
+        grant: ['GM_setClipboard', 'GM_setValue', 'GM_getValue', 'GM_info', 'GM_xmlhttpRequest'],
+        connect: ['eletary.github.io', 'v1.hitokoto.cn'],
         updateURL: 'https://github.com/Eletary/extended-lyrio/releases/latest/download/extended-lyrio.meta.js',
         downloadURL: 'https://github.com/Eletary/extended-lyrio/releases/latest/download/extended-lyrio.user.js',
         require: [

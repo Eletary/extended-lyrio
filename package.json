@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "test": "node --test tests/*.test.cjs",
     "build": "vite build",
     "dev": "vite",
     "patch": "commit-and-tag-version --skip.changelog --commit-all --release-as patch",

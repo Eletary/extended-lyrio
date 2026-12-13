@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+- Added CandyBar as the default sidebar quote source, with actual speaker attribution and links to the full record.
+- Added a remembered source selector for CandyBar and Hitokoto.
+- CandyBar refreshes avoid consecutive repeats and honor the library's dialogue exclusions.
+
 ## [0.2.0] - 2026-06-25
 
 ### Added
