@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.1] - 2026-12-14
+
+### Changed
+- Restored the original Hitokoto (ヒトコト) sidebar title and Refresh tooltip.
+- The source selector now appears on hover, keyboard focus, or a tap on touchscreens.
+- Removed the link to the original quote from the sidebar.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
