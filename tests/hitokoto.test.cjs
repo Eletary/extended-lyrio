@@ -42,7 +42,6 @@ test('CandyBar caches the pool, attributes each message and avoids immediate rep
   const original = feed.quotes.find((item) => item.id === next.id);
   assert.equal(next.text, original.text);
   assert.equal(next.author, original.author);
-  assert.equal(next.url, 'https://eletary.github.io/candybar/#/entry/CB-A1');
   assert.equal(requests, 1);
 });
 
@@ -55,7 +54,7 @@ test('single-message feeds remain usable and quote text stays literal', async ()
 
 test('malformed or empty feeds reject, then allow retry with a fresh response', async () => {
   for (const invalid of [null, { version: 2, quotes: feed.quotes }, { version: 1, quotes: [] },
-    { version: 1, quotes: [{ ...feed.quotes[0], entryId: 'javascript:alert(1)' }] }]) {
+    { version: 1, quotes: [{ ...feed.quotes[0], author: ' ' }] }]) {
     let attempts = 0;
     const { fetchQuote } = client((request) => respond(request, attempts++ === 0 ? invalid : feed));
     await assert.rejects(fetchQuote('candybar'));

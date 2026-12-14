@@ -1,8 +1,7 @@
 import { requestJson } from '../utils/request';
 
 export type QuoteSource = 'candybar' | 'hitokoto';
-export type Quote = { id: string; text: string; author: string; url?: string };
-const candybarHome = 'https://eletary.github.io/candybar/';
+type Quote = { id: string; text: string; author: string };
 let candybarPool: Promise<Quote[]> | undefined;
 
 function nonempty(value: unknown): value is string {
@@ -10,7 +9,7 @@ function nonempty(value: unknown): value is string {
 }
 
 async function loadCandybarPool(): Promise<Quote[]> {
-  const data = await requestJson(`${candybarHome}quotes.json`);
+  const data = await requestJson('https://eletary.github.io/candybar/quotes.json');
   if (!data || typeof data !== 'object') throw new Error('Invalid CandyBar feed');
   const feed = data as { version?: unknown; quotes?: unknown };
   if (feed.version !== 1 || !Array.isArray(feed.quotes) || !feed.quotes.length) {
@@ -19,16 +18,13 @@ async function loadCandybarPool(): Promise<Quote[]> {
   return feed.quotes.map((value: unknown): Quote => {
     if (!value || typeof value !== 'object') throw new Error('Invalid CandyBar quote');
     const quote = value as Record<string, unknown>;
-    if (!nonempty(quote.id) || !nonempty(quote.entryId) ||
-        !/^CB-[A-Za-z0-9-]+$/.test(quote.entryId) ||
-        !nonempty(quote.text) || !nonempty(quote.author)) {
+    if (!nonempty(quote.id) || !nonempty(quote.text) || !nonempty(quote.author)) {
       throw new Error('Invalid CandyBar quote');
     }
     return {
       id: quote.id,
       text: quote.text,
       author: quote.author,
-      url: `${candybarHome}#/entry/${encodeURIComponent(quote.entryId)}`,
     };
   });
 }

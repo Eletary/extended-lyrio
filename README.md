@@ -7,7 +7,7 @@ A Tampermonkey userscript that enhances the Lyrio OJ experience with modern UI i
 
 ## ✨ Features
 
-- [x] **Hitokoto** — CandyBar quotes on the sidebar, with optional Hitokoto source switching; refresh anytime and open the original conversation
+- [x] **Hitokoto** — Switch between CandyBar and Hitokoto quotes in the sidebar and refresh anytime
 - [x] **Typo Fixer** — Auto-fixes typos in page title and header (e.g., "nflsoj" → "NFLSOJ")
 - [x] **Copy Code** — One-click code copying with visual feedback
 
@@ -16,12 +16,13 @@ Stay tuned for more features! 🚀
 ### CandyBar quotes
 
 The sidebar defaults to the [CandyBar quote library](https://eletary.github.io/candybar/).
-It displays a quote and its actual speaker, and links back to the full record. Individual
+It displays a quote and its actual speaker. Individual
 dialogue messages participate in the draw, while messages excluded by the library stay
 excluded. Refreshing avoids immediately repeating the same CandyBar message.
 
-Use the source selector to switch to the original Hitokoto service; the script remembers
-your choice. CandyBar data comes from the library's public `quotes.json`, generated with
+Hover over the card, tap it on a touchscreen, or tab to the source selector to switch
+to Hitokoto. The script remembers your choice.
+CandyBar data comes from the library's public `quotes.json`, generated with
 the website, and is downloaded once per page. The userscript only requests the two quote
 hosts, without sending site cookies. Network failures can be retried with the refresh button.
 
