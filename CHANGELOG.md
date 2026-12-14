@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [0.3.0] - 2026-12-14
 
 ### Added
 - Added CandyBar as the default sidebar quote source, with actual speaker attribution and links to the full record.

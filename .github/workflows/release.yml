@@ -43,7 +43,10 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
-          files: dist/*.user.js
+          files: |
+            dist/extended-lyrio.user.js
+            dist/extended-lyrio.meta.js
+          fail_on_unmatched_files: true
           body: ${{ steps.changelog.outputs.body }}
           draft: false
           prerelease: false
