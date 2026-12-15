@@ -22,9 +22,9 @@ excluded. Refreshing avoids immediately repeating the same CandyBar message.
 
 Hover over the card, tap it on a touchscreen, or tab to the source selector to switch
 to Hitokoto. The script remembers your choice.
-CandyBar data comes from the library's public `quotes.json`, generated with
-the website, and is downloaded once per page. The userscript only requests the two quote
-hosts, without sending site cookies. Network failures can be retried with the refresh button.
+Each CandyBar draw requests one message from `GET /api/random`. Refreshing passes
+the previous message ID as `exclude`. Both sources require a network connection
+and receive no site cookies. Use the refresh button to retry after a network error.
 
 ## 📦 Installation
 
@@ -35,6 +35,12 @@ hosts, without sending site cookies. Network failures can be retried with the re
 ⭐ If you find this useful, consider giving it a star! It helps others discover the project.
 
 ## 🛠️ Development
+
+For local testing, run `npx wrangler@4 dev --local` in the CandyBar repository.
+The default local API origin is `http://127.0.0.1:8787`. Set `CANDYBAR_API_ORIGIN`
+to use a different endpoint. The build derives the userscript's `@connect` host
+from this origin. For releases, set the GitHub Actions repository variable
+`CANDYBAR_API_ORIGIN` to the deployed HTTPS origin without a path.
 
 ```bash
 npm install

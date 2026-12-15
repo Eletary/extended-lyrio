@@ -17,54 +17,52 @@ function client(transport) {
     });
     const execute = vm.runInNewContext(`(function(require, module, exports) { ${outputText}\n})`, {
       GM_xmlhttpRequest: transport,
+      CANDYBAR_API_URL: 'https://example.org/api/random',
     });
     execute((name) => load(path.resolve(path.dirname(file), name + '.ts')), module, module.exports);
     return module.exports;
   }
   return load(path.resolve(__dirname, '../src/modules/hitokoto-data.ts'));
 }
-const quote = (id, text, author) => ({ id, entryId: 'CB-A1', text, author });
-const feed = { version: 1, quotes: [quote('CB-A1:1', '不开了，加油卡', 'CandyBar'), quote('CB-A1:2', '我不是 250', 'Kevin114514')] };
+const first = { id: 'CB-A1:1', text: '不开了，加油卡', author: 'CandyBar' };
+const next = { id: 'CB-A1:2', text: '我不是 250', author: 'Kevin114514' };
 const respond = (request, data, status = 200) => request.onload({ status, responseText: JSON.stringify(data) });
 
-test('CandyBar caches the pool, attributes each message and avoids immediate repeats', async () => {
-  let requests = 0;
+test('CandyBar requests one quote per draw and encodes the previous message ID', async () => {
+  const urls = [];
   const { fetchQuote } = client((request) => {
-    requests++;
-    assert.equal(request.url, 'https://eletary.github.io/candybar/quotes.json');
+    urls.push(request.url);
     assert.equal(request.anonymous, true);
     assert.equal(request.timeout, 10000);
-    respond(request, feed);
+    respond(request, urls.length === 1 ? first : next);
   });
-  const first = await fetchQuote('candybar');
-  const next = await fetchQuote('candybar', first.id);
-  assert.notEqual(first.id, next.id);
-  const original = feed.quotes.find((item) => item.id === next.id);
-  assert.equal(next.text, original.text);
-  assert.equal(next.author, original.author);
-  assert.equal(requests, 1);
+  const initial = await fetchQuote('candybar');
+  const refreshed = await fetchQuote('candybar', initial.id);
+  assert.deepEqual(urls, ['https://example.org/api/random', 'https://example.org/api/random?exclude=CB-A1%3A1']);
+  assert.equal(refreshed.id, next.id);
+  assert.equal(refreshed.text, next.text);
+  assert.equal(refreshed.author, next.author);
 });
 
-test('single-message feeds remain usable and quote text stays literal', async () => {
+test('single-message responses remain usable and quote text stays literal', async () => {
   const text = '<img src=x onerror=alert(1)>\n第二句';
-  const { fetchQuote } = client((request) => respond(request, { version: 1, quotes: [quote('CB-A1', text, '作者')] }));
-  const first = await fetchQuote('candybar');
+  const { fetchQuote } = client((request) => respond(request, { ...first, text }));
   assert.equal((await fetchQuote('candybar', first.id)).text, text);
 });
 
-test('malformed or empty feeds reject, then allow retry with a fresh response', async () => {
-  for (const invalid of [null, { version: 2, quotes: feed.quotes }, { version: 1, quotes: [] },
-    { version: 1, quotes: [{ ...feed.quotes[0], author: ' ' }] }]) {
+test('malformed responses and full feeds reject, then allow retry', async () => {
+  for (const invalid of [null, { version: 1, quotes: [first] }, { ...first, author: ' ' },
+    { ...first, text: '' }, { ...first, id: 1 }]) {
     let attempts = 0;
-    const { fetchQuote } = client((request) => respond(request, attempts++ === 0 ? invalid : feed));
+    const { fetchQuote } = client((request) => respond(request, attempts++ === 0 ? invalid : first));
     await assert.rejects(fetchQuote('candybar'));
-    assert.ok((await fetchQuote('candybar')).text);
+    assert.equal((await fetchQuote('candybar')).text, first.text);
     assert.equal(attempts, 2);
   }
 });
 
 test('HTTP errors and transport timeouts reject instead of rendering responses', async () => {
-  const unavailable = client((request) => respond(request, feed, 503));
+  const unavailable = client((request) => respond(request, first, 503));
   await assert.rejects(unavailable.fetchQuote('candybar'), /503/);
   const timeout = client((request) => request.ontimeout());
   await assert.rejects(timeout.fetchQuote('candybar'), /timed out/);
